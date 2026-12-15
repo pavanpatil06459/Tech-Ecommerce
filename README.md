@@ -9,7 +9,6 @@ The project uses React and Vite for the frontend, Node.js and Express.js for the
 ## Live Demo
 
 - **Frontend:** https://tech-ecommerce-51939.web.app
-- **Backend:** https://tech-ecommerce-backend.onrender.com
 - **GitHub Repository:** https://github.com/pavanpatil06459/Tech-Ecommerce
 
 ## Technology Stack
