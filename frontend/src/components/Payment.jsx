@@ -1,9 +1,8 @@
-
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL.replace(/\/+$/, "");
 
 const Payment = () => {
   const location = useLocation();
@@ -59,24 +58,20 @@ const Payment = () => {
       const token = await user.getIdToken();
 
       // Create Razorpay order through backend
-      const orderResponse = await fetch(
-        `${API_URL}/api/payment/create-order`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ items }),
-        }
-      );
+      // Create Razorpay order through backend
+      const orderResponse = await fetch(`${API_URL}/api/payment/create-order`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ items }),
+      });
 
       const orderData = await orderResponse.json();
 
       if (!orderResponse.ok || !orderData.success) {
-        throw new Error(
-          orderData.message || "Unable to create payment order"
-        );
+        throw new Error(orderData.message || "Unable to create payment order");
       }
 
       // Razorpay Checkout options
@@ -109,14 +104,14 @@ const Payment = () => {
                   Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(response),
-              }
+              },
             );
 
             const verifyData = await verifyResponse.json();
 
             if (!verifyResponse.ok || !verifyData.success) {
               throw new Error(
-                verifyData.message || "Payment verification failed"
+                verifyData.message || "Payment verification failed",
               );
             }
 
@@ -139,7 +134,7 @@ const Payment = () => {
 
       razorpay.on("payment.failed", (response) => {
         setMessage(
-          response.error.description || "Payment failed. Please try again."
+          response.error.description || "Payment failed. Please try again.",
         );
       });
 
@@ -165,11 +160,7 @@ const Payment = () => {
           Complete your purchase securely using Razorpay.
         </p>
 
-        {message && (
-          <p className="text-red-600 text-sm mb-4">
-            {message}
-          </p>
-        )}
+        {message && <p className="text-red-600 text-sm mb-4">{message}</p>}
 
         <button
           onClick={handlePayment}
