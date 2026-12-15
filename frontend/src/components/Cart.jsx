@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
-import { collection, getDocs, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  doc,
+  deleteDoc,
+  updateDoc,
+} from "firebase/firestore";
 import db from "../services/firebase.services";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -31,16 +37,23 @@ const Cart = () => {
 
   useEffect(() => {
     const auth = getAuth();
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
+        const token = await user.getIdToken();
+
+        console.log("Firebase ID Token:", token);
+
         fetchCartItems(user.uid);
       } else {
         setCartItems([]);
         setLoading(false);
         navigate("/login");
       }
+
       setCheckingAuth(false);
     });
+
     return () => unsubscribe();
   }, [navigate]);
 
@@ -52,7 +65,7 @@ const Cart = () => {
           return { ...item, quantity: newQty };
         }
         return item;
-      })
+      }),
     );
   };
 
@@ -82,7 +95,7 @@ const Cart = () => {
 
   const totalPrice = cartItems.reduce(
     (acc, item) => acc + parsePrice(item.price) * (item.quantity || 1),
-    0
+    0,
   );
 
   if (checkingAuth || loading) {
@@ -125,14 +138,14 @@ const Cart = () => {
             🛒 Your Cart
           </h1>
           <p className="text-white/70 mt-1 text-sm sm:text-base">
-            {cartItems.length} {cartItems.length === 1 ? "item" : "items"} in your cart
+            {cartItems.length} {cartItems.length === 1 ? "item" : "items"} in
+            your cart
           </p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
-
           {/* Cart Items */}
           <div className="flex-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
@@ -165,7 +178,9 @@ const Cart = () => {
 
                     {/* Quantity Controls */}
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs sm:text-sm text-gray-500">Quantity:</span>
+                      <span className="text-xs sm:text-sm text-gray-500">
+                        Quantity:
+                      </span>
                       <div className="flex items-center gap-2 sm:gap-3">
                         <button
                           onClick={() => updateQuantity(item.id, -1)}
@@ -191,7 +206,10 @@ const Cart = () => {
                     <p className="text-xs text-gray-400 mb-3 text-right">
                       Subtotal:{" "}
                       <span className="font-semibold text-gray-700">
-                        ₹{(parsePrice(item.price) * (item.quantity || 1)).toLocaleString("en-IN")}
+                        ₹
+                        {(
+                          parsePrice(item.price) * (item.quantity || 1)
+                        ).toLocaleString("en-IN")}
                       </span>
                     </p>
 
@@ -218,12 +236,18 @@ const Cart = () => {
 
               <div className="space-y-3 mb-5">
                 {cartItems.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm text-gray-600">
+                  <div
+                    key={item.id}
+                    className="flex justify-between text-sm text-gray-600"
+                  >
                     <span className="truncate max-w-[60%]">
                       {item.name} × {item.quantity || 1}
                     </span>
                     <span className="font-medium">
-                      ₹{(parsePrice(item.price) * (item.quantity || 1)).toLocaleString("en-IN")}
+                      ₹
+                      {(
+                        parsePrice(item.price) * (item.quantity || 1)
+                      ).toLocaleString("en-IN")}
                     </span>
                   </div>
                 ))}
@@ -236,11 +260,22 @@ const Cart = () => {
                     ₹{totalPrice.toLocaleString("en-IN")}
                   </span>
                 </div>
-                <p className="text-xs text-gray-400 mt-1">Inclusive of all taxes</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Inclusive of all taxes
+                </p>
               </div>
 
               <button
-                onClick={() => navigate("/payment")}
+                onClick={() =>
+                  navigate("/payment", {
+                    state: {
+                      items: cartItems.map((item) => ({
+                        productId: item.id,
+                        quantity: item.quantity || 1,
+                      })),
+                    },
+                  })
+                }
                 className="w-full py-3 sm:py-3.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition text-sm sm:text-base active:scale-95"
               >
                 Proceed to Checkout →
