@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "import.meta.env.VITE_API_URL";
 
 const Payment = () => {
   const location = useLocation();
