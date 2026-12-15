@@ -98,7 +98,7 @@ const Contact = () => {
 
   const contactInfo = [
     { icon: <FaMapMarkerAlt className="text-indigo-600 text-xl sm:text-2xl flex-shrink-0" />, title: "Our Address", detail: "123 Tech Street, Pune, India" },
-    { icon: <FaEnvelope className="text-indigo-600 text-xl sm:text-2xl flex-shrink-0" />, title: "Email Us", detail: "support@techworld.com" },
+    { icon: <FaEnvelope className="text-indigo-600 text-xl sm:text-2xl flex-shrink-0" />, title: "Email Us", detail: "support@techspace.com" },
     { icon: <FaPhone className="text-indigo-600 text-xl sm:text-2xl flex-shrink-0" />, title: "Call Us", detail: "+91 98765 43210" },
   ];
 
